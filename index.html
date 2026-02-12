@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VaguePost Analyzer</title>
+  <style>
+    :root {
+      --violet: #8B5CF6;
+      --vert: #10B981;
+      --orange: #F59E0B;
+      --gris-bg: #F9FAFB;
+      --ombre: 0 2px 8px 0 rgba(139,92,246,0.07);
+      --rayon: 1.2rem;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: var(--gris-bg);
+      color: #222;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.2rem 1.2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .badge {
+      background: var(--violet);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.25em 0.8em;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      box-shadow: var(--ombre);
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .hero-title {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 0.7rem;
+      letter-spacing: -0.02em;
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: #555;
+      margin-bottom: 2.2rem;
+    }
+    .analyze-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      max-width: 600px;
+      font-size: 1.1rem;
+      padding: 1.1rem;
+      border-radius: var(--rayon);
+      border: 1.5px solid #e5e7eb;
+      box-shadow: var(--ombre);
+      resize: vertical;
+      background: #fff;
+      transition: border 0.2s;
+    }
+    textarea:focus {
+      border-color: var(--violet);
+      outline: none;
+    }
+    .analyze-btn {
+      background: var(--violet);
+      color: #fff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 0.9em 2.2em;
+      border: none;
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      cursor: pointer;
+      transition: background 0.18s;
+    }
+    .analyze-btn:hover {
+      background: #7c3aed;
+    }
+    .results-section {
+      display: none;
+      margin-bottom: 2.5rem;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .result-card {
+      flex: 1 1 260px;
+      min-width: 240px;
+      max-width: 320px;
+      background: #fff;
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 1.5rem 1.2rem 1.2rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      margin-bottom: 1.2rem;
+    }
+    .result-card.bienveillante {
+      background: linear-gradient(120deg, #ECFDF5 80%, #fff 100%);
+      border-left: 5px solid var(--vert);
+    }
+    .result-card.cynique {
+      background: linear-gradient(120deg, #FFF7ED 80%, #fff 100%);
+      border-left: 5px solid var(--orange);
+    }
+    .result-card.absurde {
+      background: linear-gradient(120deg, #F5F3FF 80%, #fff 100%);
+      border-left: 5px solid var(--violet);
+    }
+    .result-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .result-text {
+      font-size: 1.02rem;
+      color: #444;
+      min-height: 2.5em;
+    }
+    .copy-btn {
+      align-self: flex-end;
+      background: #f3f4f6;
+      color: var(--violet);
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      padding: 0.45em 1.2em;
+      cursor: pointer;
+      font-size: 0.98rem;
+      box-shadow: 0 1px 4px 0 rgba(139,92,246,0.06);
+      transition: background 0.18s;
+    }
+    .copy-btn:hover {
+      background: #ede9fe;
+    }
+    .spinner {
+      display: none;
+      margin: 2.5rem auto 2.5rem auto;
+      width: 48px;
+      height: 48px;
+      border: 5px solid #ede9fe;
+      border-top: 5px solid var(--violet);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .top-vagueposts {
+      margin: 2.5rem 0 2.5rem 0;
+    }
+    .top-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      color: var(--violet);
+      text-align: center;
+    }
+    .vague-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      justify-content: center;
+    }
+    .vague-card {
+      background: #fff;
+      border-radius: var(--rayon);
+      box-shadow: var(--ombre);
+      padding: 1.1rem 1rem;
+      min-width: 220px;
+      max-width: 300px;
+      flex: 1 1 220px;
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #ede9fe;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 2px solid var(--violet);
+    }
+    .vague-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .pseudo {
+      font-weight: 700;
+      color: var(--violet);
+      font-size: 1.05rem;
+    }
+    .extrait {
+      color: #444;
+      font-size: 0.98rem;
+      margin-bottom: 0.3rem;
+    }
+    .vague-index {
+      background: var(--orange);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.18em 0.9em;
+      align-self: flex-start;
+      margin-top: 0.2rem;
+      letter-spacing: 0.01em;
+    }
+    footer {
+      margin-top: auto;
+      text-align: center;
+      color: #888;
+      font-size: 1rem;
+      padding: 2.2rem 0 1.2rem 0;
+    }
+    @media (max-width: 900px) {
+      .container {
+        padding: 1.5rem 0.5rem 0.5rem 0.5rem;
+      }
+      .vague-list, .results-section {
+        gap: 0.7rem;
+      }
+    }
+    @media (max-width: 700px) {
+      .results-section, .vague-list {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .result-card, .vague-card {
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+    @media (max-width: 500px) {
+      .hero-title {
+        font-size: 1.3rem;
+      }
+      .container {
+        padding: 0.7rem 0.1rem 0.1rem 0.1rem;
+      }
+      .result-card, .vague-card {
+        padding: 1rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 style="font-size:1.5rem;font-weight:800;letter-spacing:-0.01em;margin:0;">VaguePost Analyzer</h1>
+      <span class="badge">Beta</span>
+    </header>
+    <section class="hero">
+      <div class="hero-title">Décodez le mystère des posts vagues</div>
+      <div class="hero-sub">Collez un post vague, l'IA génère 3 interprétations : bienveillante, cynique, absurde.</div>
+    </section>
+    <form class="analyze-form" autocomplete="off" onsubmit="return false;">
+      <textarea placeholder="Ex: 'Parfois, je me demande si les gens autour de moi comprennent vraiment...'"></textarea>
+      <button class="analyze-btn" type="submit">Analyser le vague</button>
+    </form>
+    <div class="spinner"></div>
+    <section class="results-section">
+      <div class="result-card bienveillante">
+        <div class="result-title">💭 Lecture bienveillante</div>
+        <div class="result-text">Ici apparaîtra une interprétation bienveillante du post vague.</div>
+        <button class="copy-btn">Copier</button>
+      </div>
+      <div class="result-card cynique">
+        <div class="result-title">🔍 Lecture cynique</div>
+        <div class="result-text">Ici apparaîtra une interprétation cynique du post vague.</div>
+        <button class="copy-btn">Copier</button>
+      </div>
+      <div class="result-card absurde">
+        <div class="result-title">🤪 Lecture absurde</div>
+        <div class="result-text">Ici apparaîtra une interprétation absurde du post vague.</div>
+        <button class="copy-btn">Copier</button>
+      </div>
+    </section>
+    <section class="top-vagueposts">
+      <div class="top-title">Top vagueposts de la semaine</div>
+      <div class="vague-list">
+        <div class="vague-card">
+          <img class="avatar" src="https://randomuser.me/api/portraits/men/32.jpg" alt="avatar">
+          <div class="vague-info">
+            <div class="pseudo">@mysticwave</div>
+            <div class="extrait">"On avance, mais vers où ?"</div>
+            <div class="vague-index">Vague Index : 92</div>
+          </div>
+        </div>
+        <div class="vague-card">
+          <img class="avatar" src="https://randomuser.me/api/portraits/women/44.jpg" alt="avatar">
+          <div class="vague-info">
+            <div class="pseudo">@cloudythoughts</div>
+            <div class="extrait">"Certains silences en disent long..."</div>
+            <div class="vague-index">Vague Index : 88</div>
+          </div>
+        </div>
+        <div class="vague-card">
+          <img class="avatar" src="https://randomuser.me/api/portraits/men/65.jpg" alt="avatar">
+          <div class="vague-info">
+            <div class="pseudo">@enigmatique</div>
+            <div class="extrait">"Peut-être qu'un jour, tout aura un sens."</div>
+            <div class="vague-index">Vague Index : 85</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer>
+      Side project by @tonpseudo • Propulsé par IA • V1.0
+    </footer>
+  </div>
+</body>
+</html>
